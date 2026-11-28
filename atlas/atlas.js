@@ -1,12 +1,12 @@
 // Agent Atlas: a hands-on field guide to AI agents. Every demo runs on
 // simulated data in the browser; regions change currency, tax, IDs, systems
 // and laws; universes are shared with the main portfolio.
-import { REGIONS, REGION_ORDER, guessRegion, CHECKS, LEDGERS, JURIS, LAWS, ONCE, SOURCES } from './data.js?v=20261115';
-import { UNIVERSES, loadFont, mountEffects, setEffectsUniverse } from '../assets/js/universes.js?v=20261115';
-import { mountBuddy, BEAR_FACE } from '../assets/js/buddy.js?v=20261115';
-import { adaptiveResolution } from '../assets/js/perf.js?v=20261115';
+import { REGIONS, REGION_ORDER, guessRegion, CHECKS, LEDGERS, JURIS, LAWS, ONCE, SOURCES, MODELS } from './data.js?v=20261116';
+import { UNIVERSES, loadFont, mountEffects, setEffectsUniverse } from '../assets/js/universes.js?v=20261116';
+import { mountBuddy, BEAR_FACE } from '../assets/js/buddy.js?v=20261116';
+import { adaptiveResolution } from '../assets/js/perf.js?v=20261116';
 
-const V = '20261115';
+const V = '20261116';
 /* ---------- utilities ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -96,7 +96,7 @@ const layers = () => [
     nodes: [['gateway', 'REST endpoints'], ['hooks', 'Webhook receiver'], ['auth', 'Auth & tenancy'], ['queue', 'Job queue']] },
   { id: 'L3', name: 'Agent orchestration', tier: 'Application tier · logic', short: 'Agents',
     desc: 'The LLMs that plan and decide, and the code around them: routing, memory, guardrails and the human approval step.',
-    tech: ['Claude, Gemini or GPT via regional endpoints', 'Open models on vLLM', 'LangGraph / CrewAI / AutoGen', 'LlamaIndex', 'Guardrail checks', 'Approval inbox'],
+    tech: ['Claude Sonnet 5.5, Gemini 4 Neon or GPT-6.2 Sol via regional endpoints', 'Open models on vLLM', 'LangGraph / CrewAI / AutoGen', 'LlamaIndex', 'Guardrail checks', 'Approval inbox'],
     io: ['A job plus context', 'tool calls, then a result or a question for a person'],
     nodes: [['orch', 'Orchestrator'], ['spec', 'Specialist agents'], ['guard', 'Guardrails'], ['human', 'Human approval']] },
   { id: 'L4', name: 'Tools & integrations', tier: 'Application tier · adapters', short: 'Tools',
@@ -211,7 +211,6 @@ const rungs = () => [
   { t: 'LLM', d: 'Reads text, writes text', analogy: 'A brilliant new hire, locked in a room with no phone and no files.',
     adds: 'Language: summarising, drafting, classifying, extracting, reasoning over what it is given.',
     cant: 'Knows nothing about your business after its training date, and cannot press a single button.',
-    eg: 'The models themselves: OpenAI\'s GPT, Anthropic\'s Claude, Google\'s Gemini, Meta\'s Llama, Mistral. ChatGPT, the Claude app and the Gemini app are chat products built on top of those models, not the models.',
     io: { cap: 'Input → output', obj: { input: 'Summarise this complaint in one line: Third late delivery this month, I want a credit on my next order...', output: 'Customer reports a third late delivery this month and wants a credit.' } } },
   { t: 'RAG', d: 'Answers from your documents', analogy: 'The same hire, now handed the right pages from your filing cabinet before each question.',
     adds: 'Your facts. We search your SOPs, policies and past cases, paste the best passages into the prompt, and ask for an answer with citations.',
@@ -241,9 +240,22 @@ function ladderShow(i) {
     h('div', null, h('p', { class: 'analogy' }, r.analogy),
       h('dl', { class: 'facts' },
         h('div', { class: 'fact' }, h('dt', null, 'What it adds'), h('dd', null, r.adds)),
-        h('div', { class: 'fact' }, h('dt', null, "Still can't"), h('dd', null, r.cant)),
-        r.eg ? h('div', { class: 'fact' }, h('dt', null, 'Examples'), h('dd', null, r.eg)) : null)),
-    codeBlock(r.io.obj, r.io.cap));
+        h('div', { class: 'fact' }, h('dt', null, "Still can't"), h('dd', null, r.cant)))),
+    codeBlock(r.io.obj, r.io.cap),
+    ...(i === 0 ? [whoMakesWhat()] : [])); // spans both columns under the card
+}
+// Company → its LLMs → the app people chat in. The LLM is the model, not the
+// company or the app: ChatGPT is OpenAI's app, running OpenAI's GPT models.
+function whoMakesWhat() {
+  return h('div', { class: 'makers' },
+    h('p', { class: 'makers__cap' }, `Who makes what · ${MODELS.asOf}`),
+    h('div', { class: 'tbl-wrap' }, h('table', { class: 'stack-table makers__tbl' },
+      h('thead', null, h('tr', null, h('th', null, 'Company'), h('th', null, 'Its LLMs (the models)'), h('th', null, 'Its chat app'))),
+      h('tbody', null, MODELS.labs.map((l) => h('tr', null,
+        h('td', null, l.company),
+        h('td', null, h('ul', { class: 'makers__models' }, l.models.map(([n, note]) => h('li', null, h('b', null, n), note ? h('span', null, h('i', { class: 'makers__dot', 'aria-hidden': 'true' }, ' · '), note) : null)))),
+        h('td', null, l.app)))))),
+    h('p', { class: 'makers__note' }, 'The app is not the model: ChatGPT is OpenAI\'s app and runs on OpenAI\'s GPT models, which your own code can also call through OpenAI\'s API. Open-weight models can run on your own servers. Names change every few months; the pattern does not.'));
 }
 (function ladder() {
   const list = $('#ladder');
@@ -338,14 +350,14 @@ const ucs = () => [
     flow: [
       { t: 'Call or chat arrives', tech: 'Twilio number on a SIP trunk into LiveKit; web widget or WhatsApp over WebSocket to FastAPI', io: 'audio stream / chat message' },
       { t: 'Speech to text, streaming', tech: 'Deepgram (or similar) with voice activity and turn detection', io: 'partial transcripts' },
-      { t: 'Agent decides the next line or tool', tech: 'A small fast model (Claude Haiku, Gemini Flash) via a regional endpoint, with a qualification script and six tools', io: 'reply text or tool call', ai: true },
+      { t: 'Agent decides the next line or tool', tech: `A small fast model (${MODELS.fast}) via a regional endpoint, with a qualification script and six tools`, io: 'reply text or tool call', ai: true },
       { t: 'Tools run', tech: 'FAQ retrieval, service-area check, CRM lookup, calendar slots, booking, SMS', io: 'JSON results' },
       { t: 'Text to speech', tech: 'ElevenLabs streaming voice; target under a second per turn', io: 'audio back to caller' },
       { t: 'Wrap-up', tech: `Summary, BANT fields and transcript written to ${R.crm}; rep notified`, io: 'contact + deal + meeting', ai: true },
       { t: 'Handoff when needed', tech: 'Warm transfer to an on-call human on request or low confidence', io: 'live call transfer', human: true }],
     input: "Caller's voice or chat text; your service catalogue, FAQ and calendar rules.",
     output: 'A booked meeting, a CRM contact and deal with need, budget, authority and timeline filled in, and a call summary.',
-    stack: [['Telephony', `Twilio (${R.code} number, SIP)`, 'Telnyx, Vonage, Exotel'], ['Real-time', 'LiveKit Agents', 'Pipecat, Vapi'], ['Speech to text', 'Deepgram', 'AssemblyAI, Google STT'], ['LLM', 'Claude Haiku or Gemini Flash', 'Open model on vLLM'], ['Text to speech', 'ElevenLabs', 'Cartesia, Kokoro (self-hosted)'], ['CRM + calendar', `${R.crm}, Google / Microsoft calendars`, R.crmAlt], ['Traces', 'Langfuse', '—']],
+    stack: [['Telephony', `Twilio (${R.code} number, SIP)`, 'Telnyx, Vonage, Exotel'], ['Real-time', 'LiveKit Agents', 'Pipecat, Vapi'], ['Speech to text', 'Deepgram', 'AssemblyAI, Google STT'], ['LLM', MODELS.fast, 'Open-weight model on vLLM'], ['Text to speech', 'ElevenLabs', 'Cartesia, Kokoro (self-hosted)'], ['CRM + calendar', `${R.crm}, Google / Microsoft calendars`, R.crmAlt], ['Traces', 'Langfuse', '—']],
     guard: ['Opens with an AI disclosure and asks consent to record', 'Never quotes a price outside published ranges', 'Transfers to a person on request, or after two failed turns', R.voiceLaw],
     measure: ['After-hours answer rate', 'Qualified meetings booked per week', 'Human handoff rate', 'Cost per qualified lead', 'Turn latency (p95)'],
     weeks: '4–6', proof: 'Real-time voice and video onboarding with LiveKit, Twilio SIP, ElevenLabs and a 10-state workflow.' },
@@ -361,7 +373,7 @@ const ucs = () => [
       { t: 'Act', tech: 'CRM workflows assign owner, start a sequence, alert Teams or Slack above 80', io: 'routed lead' }],
     input: 'CRM contact and company records, web and email engagement, form messages, 12+ months of closed deals.',
     output: 'A score and a one-line reason on every contact, refreshed on each change; alerts for hot leads.',
-    stack: [['CRM', R.crm === 'HubSpot' ? 'HubSpot CRM API v3' : 'Zoho CRM API', R.crmAlt], ['Native scoring', 'HubSpot or Zoho scoring', 'Salesforce Einstein'], ['Enrichment', 'Claude Sonnet or Gemini Pro', '—'], ['Model', 'XGBoost / scikit-learn', 'LightGBM'], ['Features', 'Postgres', 'BigQuery'], ['Triggers', 'n8n', 'CRM workflows, Make']],
+    stack: [['CRM', R.crm === 'HubSpot' ? 'HubSpot CRM API v3' : 'Zoho CRM API', R.crmAlt], ['Native scoring', 'HubSpot or Zoho scoring', 'Salesforce Einstein'], ['Enrichment', MODELS.main, '—'], ['Model', 'XGBoost / scikit-learn', 'LightGBM'], ['Features', 'Postgres', 'BigQuery'], ['Triggers', 'n8n', 'CRM workflows, Make']],
     guard: ['No protected attributes as features', 'Every score carries its top three reasons', 'Reps can override; overrides retrain the model', 'Monthly drift check against actual conversions'],
     measure: ['Meeting rate by score band', 'Speed to first contact for A-band leads', 'Win rate, top decile vs baseline', 'Model AUC on recent deals'],
     weeks: '3–5', proof: "Conversion propensity and churn models; a CRM copilot for a bank's sales team." },
@@ -378,7 +390,7 @@ const ucs = () => [
       { t: 'Publish', tech: `DOCX/PDF from template; quote created in ${LG.name}; e-sign link`, io: 'sent quote' }],
     input: 'Customer request, catalogue, live ERP prices and stock, pricing rules, past proposals.',
     output: `A priced, approved proposal PDF, a quote record in ${LG.name}, and the follow-up task in the CRM.`,
-    stack: [['Pricing source', R.erp.split(' or ')[0], 'NetSuite, SAP Business One'], ['Rules', 'Python (deterministic)', '—'], ['Writing', 'Claude Sonnet or Gemini Pro', 'Open model on vLLM'], ['Documents', 'docxtpl → PDF', 'Google Docs API'], ['Quote record', `${LG.name} API`, 'CRM quotes'], ['E-sign', 'DocuSign', 'Adobe Sign, Zoho Sign']],
+    stack: [['Pricing source', R.erp.split(' or ')[0], 'NetSuite, SAP Business One'], ['Rules', 'Python (deterministic)', '—'], ['Writing', MODELS.main, 'Open-weight model on vLLM'], ['Documents', 'docxtpl → PDF', 'Google Docs API'], ['Quote record', `${LG.name} API`, 'CRM quotes'], ['E-sign', 'DocuSign', 'Adobe Sign, Zoho Sign']],
     guard: ['The model never sets a price; prices come from the ERP via a tool', `All totals and ${R.tax.name} computed in code`, 'Approval when margin < 25% or discount > 12%', 'Every version stored with its inputs'],
     measure: ['Request-to-quote time', 'Quotes per rep per week', 'Win rate', 'Margin leakage vs list'],
     weeks: '4–6', proof: 'Specialist multi-agent workflows (prospect analysis, research) on CrewAI and LangChain.' },
@@ -395,7 +407,7 @@ const ucs = () => [
       { t: 'Post as draft', tech: `${LG.path.bill} with the PDF attached`, io: 'draft bill in the ledger' }],
     input: `Supplier invoices and receipts as PDF, image or e-invoice; supplier list and open POs from ${LG.name}.`,
     output: `Draft bills in ${LG.name} with the source attached, plus an exceptions queue and an audit trail.`,
-    stack: [['Parsing', 'LlamaParse, Docling', 'Textract AnalyzeExpense, Azure Doc Intelligence'], ['Extraction', 'Claude Sonnet or Gemini Pro', 'A small model for simple layouts'], ['Schema', 'Pydantic', '—'], ['Ledger', `${LG.name} API`, 'Xero, QuickBooks, Zoho Books, Tally'], ['Review UI', 'React or Streamlit', '—'], ['Storage', 'Object store in-region + Postgres', '—']],
+    stack: [['Parsing', 'LlamaParse, Docling', 'Textract AnalyzeExpense, Azure Doc Intelligence'], ['Extraction', MODELS.main, `${MODELS.fast} for simple layouts`], ['Schema', 'Pydantic', '—'], ['Ledger', `${LG.name} API`, 'Xero, QuickBooks, Zoho Books, Tally'], ['Review UI', 'React or Streamlit', '—'], ['Storage', 'Object store in-region + Postgres', '—']],
     guard: ['Drafts only; payment approval stays in the ledger', 'Supplier bank detail changes blocked and escalated', 'Duplicate detection on supplier + number + amount + file hash', 'Invoice text treated as data: instructions inside a PDF are ignored'],
     measure: ['Touchless rate (no human edits)', 'Field-level accuracy', 'Minutes per invoice', 'Exceptions per 100', 'Duplicates and fraud caught'],
     weeks: '3–5', proof: 'Multi-parser document pipelines on LlamaParse and Docling, traced in Langfuse.' },
@@ -427,7 +439,7 @@ const ucs = () => [
       { t: 'Learn', tech: 'Thumbs up/down and unanswered questions feed the content backlog and eval set', io: 'feedback' }],
     input: 'Your documents and their existing permissions; a staff question.',
     output: 'A cited answer in Teams or Slack, or an honest "not covered" with who to ask.',
-    stack: [['Front end', 'Teams bot, Slack app', 'Web widget'], ['Framework', 'LlamaIndex + FastAPI', 'LangChain'], ['Search', 'Postgres pgvector + full-text', 'ChromaDB, OpenSearch'], ['Embeddings + rerank', 'Hosted embeddings, Cohere Rerank', 'Open models on vLLM'], ['LLM', 'Claude Sonnet or a local model', '—'], ['Evals', 'Golden Q&A set, Langfuse', '—']],
+    stack: [['Front end', 'Teams bot, Slack app', 'Web widget'], ['Framework', 'LlamaIndex + FastAPI', 'LangChain'], ['Search', 'Postgres pgvector + full-text', 'ChromaDB, OpenSearch'], ['Embeddings + rerank', 'Hosted embeddings, Cohere Rerank', 'Open models on vLLM'], ['LLM', 'Claude Sonnet 5.5', 'An open-weight model on your own servers'], ['Evals', 'Golden Q&A set, Langfuse', '—']],
     guard: ['Permission filter applied before reranking', 'No citation, no answer', 'Documents are data: hidden instructions ignored', 'Your content is not used to train models'],
     measure: ['Answer acceptance rate', 'Citation accuracy on the golden set', 'Questions deflected from HR and ops leads', 'Unanswered-question backlog'],
     weeks: '3–4', proof: 'The RAG assistant now live at four banks: LlamaIndex, FastAPI, ChromaDB and SQLAlchemy, traced in Langfuse.' },
@@ -443,7 +455,7 @@ const ucs = () => [
       { t: 'Ask your data', tech: 'Natural-language questions become read-only SQL against the metric layer', io: 'answer + SQL', ai: true }],
     input: 'Read access to your marketing, finance and inventory systems.',
     output: 'A dashboard that refreshes itself, a Monday briefing in Teams or email, and a chat box that answers with the query it ran.',
-    stack: [['Connectors', 'Airbyte / Fivetran', 'Python jobs, n8n'], ['Warehouse', 'BigQuery', 'Postgres, Microsoft Fabric'], ['Modelling', 'dbt', '—'], ['BI', 'Power BI, Data Studio', 'Metabase'], ['Narrative', 'Claude Sonnet or Gemini Pro', '—'], ['NL-to-SQL', 'Read-only role on metric views', '—']],
+    stack: [['Connectors', 'Airbyte / Fivetran', 'Python jobs, n8n'], ['Warehouse', 'BigQuery', 'Postgres, Microsoft Fabric'], ['Modelling', 'dbt', '—'], ['BI', 'Power BI, Data Studio', 'Metabase'], ['Narrative', MODELS.main, '—'], ['NL-to-SQL', 'Read-only role on metric views', '—']],
     guard: ['The LLM never calculates a number; SQL does', 'Read-only credentials for every query', 'Metric definitions live in one place (dbt)', 'Meta has no first-party Data Studio connector: use a partner connector or the warehouse'],
     measure: ['Hours of manual reporting removed', 'Data latency (source to dashboard)', 'Weekly active viewers', 'Decisions logged from the briefing'],
     weeks: '3–6', proof: 'Natural-language interfaces for querying structured databases in real time.' },
@@ -1457,7 +1469,7 @@ const LIVE = (() => {
 const clickSel = (sel, delay = 350) => setTimeout(() => { const b = $(sel); if (b) b.click(); }, delay);
 const TOUR = [
   // 1 · big picture
-  { ch: 1, t: ['.hero-grid'], title: 'Welcome. The whole idea in four words.', body: 'A large language model (LLM), such as OpenAI\'s GPT, Anthropic\'s Claude or Google\'s Gemini, can only write. Apps like ChatGPT are built on top of one. An agent is an LLM connected to your business systems, so it can look things up and get work done.', doText: 'Nothing yet. Listen, or press pause to stay here.' },
+  { ch: 1, t: ['.hero-grid'], title: 'Welcome. The whole idea in four words.', body: 'A large language model (LLM) is the model itself, such as OpenAI\'s GPT-6.2 Astra, Anthropic\'s Claude Fable 5.2 or Google\'s Gemini 4 Carbon. ChatGPT, Claude and Gemini are the apps that run on those models. On its own, a model can only write. An agent connects it to your business systems, so it can look things up and get work done.', doText: 'Nothing yet. Listen, or press pause to stay here.' },
   { ch: 1, t: ['.stats'], title: 'Why this matters now', body: 'Four in ten large companies say they are scaling AI agents, but only about 6% earn real profit from AI, and fewer than half of people trust it. Everything here is about closing that gap safely.' },
   { ch: 1, t: ['#regionbar'], title: 'Where are you building?', body: 'Pick your region. Every demo switches its currency, tax rules, business IDs, software and laws to match. I guessed from your time zone.', doText: 'Pick a region, or keep my guess.', doSel: '#region-chips', doLabel: 'Pick a region' },
   { ch: 1, t: ['#route-map'], title: 'Your map of the guide', body: 'Eight chapters, top to bottom. Each box is one chapter with its reading time. The numbered menu at the top does the same, and the thin line under it shows how far down you are.', doText: 'Later, click any chapter box to jump straight there.', doSel: '#rm-list li:nth-child(5) a', doLabel: 'Jump to any chapter' },
@@ -1466,7 +1478,7 @@ const TOUR = [
   { ch: 1, t: ['#layerinfo'], act: () => pinLayer(2), title: 'What each layer does', body: "This panel explains the layer you choose: what it is for, what goes in and what comes out. I've opened the Agents layer, where the AI makes decisions.", doText: 'Click a sheet in the picture, or one of these buttons.', doSel: '.layer-btns', doLabel: 'Pick a layer' },
   { ch: 1, t: ['#route-chips', '#stage'], act: () => setRoute('lead'), title: 'Same system, different job', body: "I've switched to Lead qualifier. Now the dot starts at a phone call instead of an email. Every job uses the same five layers; only the route changes.", doText: 'Try another job from this row.', doSel: '#route-chips', doLabel: 'Pick a job' },
   // 2 · five ideas
-  { ch: 2, t: ['#ladder', '#rung-panel'], act: () => ladderShow(0), title: 'Idea 1 of 5: the LLM', body: "Picture a brilliant new hire locked in a room. It reads and writes very well, but knows nothing about your business and can't touch any system.", doText: 'Read the example on the right.' },
+  { ch: 2, t: ['#ladder', '#rung-panel'], act: () => ladderShow(0), title: 'Idea 1 of 5: the LLM', body: "Picture a brilliant new hire locked in a room. It reads and writes very well, but knows nothing about your business and can't touch any system. Under the card: which company makes which models today, and the apps that run on them.", doText: 'Read the example on the right, then the "Who makes what" table.' },
   { ch: 2, t: ['#ladder', '#rung-panel'], act: () => ladderShow(1), title: 'Idea 2 of 5: RAG', body: "Before answering, we search your documents and hand the model the relevant pages, so it answers from your facts and cites them. It still can't do anything." },
   { ch: 2, t: ['#ladder', '#rung-panel'], act: () => ladderShow(2), title: 'Idea 3 of 5: the API', body: 'Every app you use has an API: a fixed list of requests other software can send it. The example is a real request to your region\'s accounting system.' },
   { ch: 2, t: ['#ladder', '#rung-panel'], act: () => ladderShow(3), title: 'Idea 4 of 5: the tool', body: 'We wrap one API request with a name, a plain description and a form to fill in (the schema). The model picks a tool and fills in the form; it never sends the request itself.' },

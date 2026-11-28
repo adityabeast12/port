@@ -833,3 +833,16 @@ html[data-universe="sky"] .regionbar .chip[aria-pressed="true"] i{opacity:1}
 .g-mark{background:#fff; border:1.5px solid #23313b; padding:1px; overflow:visible}
 .g-mark svg{width:100%; height:100%; display:block}
 .g-pill .g-mark{width:1.9rem; height:1.9rem}
+
+/* Who makes what: company → its LLMs → its chat app (LLM idea card) */
+.makers{grid-column:1/-1; margin-top:1.1rem; display:grid; gap:.5rem; min-width:0}
+.makers__cap{font-family:var(--f-mono); font-size:.6875rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted)}
+.makers__tbl td{vertical-align:top}
+.makers__tbl td:first-child, .makers__tbl td:last-child{white-space:nowrap; font-weight:600; color:var(--fg)}
+.makers__models{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:.2rem .9rem}
+.makers__models b{font-weight:600; color:var(--fg)}
+.makers__models span{color:var(--muted); font-size:.85em}
+.makers__dot{font-style:normal}
+.makers__note{font-size:.8125rem; color:var(--fg-2); max-width:75ch}
+.makers__tbl th{white-space:nowrap}
+@media (max-width:560px){ .makers__models{display:grid; gap:.35rem} .makers__models span{display:block; font-size:.78em} .makers__dot{display:none} .makers__tbl th{white-space:normal} }

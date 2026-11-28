@@ -11,14 +11,23 @@ script = json.load(open(f'{OUT}/script.json'))
 k = Kokoro(os.path.join(os.path.dirname(__file__), 'kokoro-v1.0.onnx'), os.path.join(os.path.dirname(__file__), 'voices-v1.0.bin'))
 voice = 0.7 * k.get_voice_style('am_michael') + 0.3 * k.get_voice_style('am_fenrir')
 SR = 24000
-split = lambda t: [s.strip() for s in re.findall(r'[^.!?]+[.!?]+["\')]*|[^.!?]+$', t) if s.strip()]
+# Sentence ends only: a full stop followed by a space or the end, so "GPT-6.2" stays whole.
+split = lambda t: [s.strip() for s in re.split(r'(?<=[.!?])\s+|(?<=[.!?]["\')])\s+', t) if s.strip()]
+# How the recorded voice should say names; captions keep the written form.
+SAY = [(r'GPT-(\d)\.(\d)', lambda m: f'G P T {NUM[m[1]]} point {NUM[m[2]]}'), (r'GPT-(\d)\b', lambda m: f'G P T {NUM[m[1]]}'),
+       (r'(\w) (\d)\.(\d)\b', lambda m: f'{m[1]} {NUM[m[2]]} point {NUM[m[3]]}'), (r'Gemini (\d)\b', lambda m: f'Gemini {NUM[m[1]]}'),
+       (r'ChatGPT', 'Chat G P T')]
+NUM = dict(zip('0123456789', 'zero one two three four five six seven eight nine'.split()))
+def spoken(s):
+    for pat, rep in SAY: s = re.sub(pat, rep, s)
+    return s
 only = set(int(a) for a in sys.argv[1:])
 caps = json.load(open(f'{OUT}/captions.json')) if only else [None] * len(script)
 for i, text in enumerate(script):
     if only and i not in only: continue
     parts, t, sents = [np.zeros(int(SR * 0.12), dtype=np.float32)], 0.12, []
     for s in split(text):
-        a, sr = k.create(s, voice=voice, speed=1.0, lang='en-us')
+        a, sr = k.create(spoken(s), voice=voice, speed=1.0, lang='en-us')
         assert sr == SR
         a = a.astype(np.float32)
         # trim leading/trailing near-silence the model adds, keep it tight
