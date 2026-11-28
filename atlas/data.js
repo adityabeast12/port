@@ -309,6 +309,21 @@ export const ONCE = [
 ];
 
 /* ---------------- sources ---------------- */
+/* Who makes what. A company builds the LLM (the model); its chat app runs on
+   that model. Names change every few months, so this is the one place to
+   update them. Checked against each company's own pages on 28 Nov 2026. */
+export const MODELS = {
+  asOf: 'November 2026',
+  labs: [
+    { company: 'OpenAI', app: 'ChatGPT', models: [['GPT-6.2 Astra', 'frontier'], ['GPT-6.2 Sol', 'everyday'], ['GPT-6 Luna', 'light']] },
+    { company: 'Anthropic', app: 'Claude', models: [['Claude Fable 5.2', 'frontier'], ['Claude Mythos 5.2', 'verified organisations only'], ['Claude Opus 5.5', ''], ['Claude Sonnet 5.5', 'balanced'], ['Claude Haiku 5.5', 'fast']] },
+    { company: 'Google', app: 'Gemini', models: [['Gemini 4 Carbon', 'frontier'], ['Gemini 4 Argon', 'frontier'], ['Gemini 4 Neon', 'balanced'], ['Gemini 4 Hydrogen', 'fast']] },
+  ],
+  // Tiers used in the build plans: a capable default and a small, fast one.
+  main: 'Claude Sonnet 5.5 or Gemini 4 Neon',
+  fast: 'Claude Haiku 5.5 or Gemini 4 Hydrogen',
+};
+
 export const SOURCES = [
   ['mck26', 'McKinsey: The state of AI in 2026', 'https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai'],
   ['kpmg25', 'KPMG & University of Melbourne: Trust, attitudes and use of AI, 2025', 'https://kpmg.com/us/en/media/news/trust-in-ai-2025.htm'],
