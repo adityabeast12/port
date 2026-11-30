@@ -23,7 +23,7 @@ export const UNIVERSES = {
     copy: {
       status: 'All clear in the neighbourhood',
       'bar-cta': 'Swing by',
-      'hero-role': '<span class="led"></span> AI Engineer by day · Agent builder by night · Nagpur',
+      'hero-role': '<span class="led"></span> AI Engineer by day · Agent builder by night',
       'hero-line': 'I spin AI agents that catch fraud before it lands.',
       'hero-btn': 'Try my agent!',
       'hero-hint': 'Click anywhere to shoot a web · scroll to dissolve the name',
@@ -56,7 +56,7 @@ export const UNIVERSES = {
     copy: {
       status: 'Skies clear · all systems go',
       'bar-cta': 'Call for help',
-      'hero-role': '<span class="led"></span> AI Engineer &amp; Solutions Consultant · Nagpur, India',
+      'hero-role': '<span class="led"></span> AI Engineer &amp; Solutions Consultant',
       'hero-line': 'Faster than a failing request. Stronger than a prompt injection.',
       'hero-hint': 'Click anywhere for heat vision · scroll to descend through the clouds',
       'demo-kicker': 'Test of strength',
@@ -88,7 +88,7 @@ export const UNIVERSES = {
     copy: {
       status: 'Watching over the banks',
       'bar-cta': 'Light the signal',
-      'hero-role': '<span class="led"></span> Case file · AI Engineer &amp; Solutions Consultant · Nagpur',
+      'hero-role': '<span class="led"></span> Case file · AI Engineer &amp; Solutions Consultant',
       'hero-line': 'I work in the dark so your agents run in the light.',
       'hero-hint': 'Shine your light on the name · click to fire a grapple · scroll to vanish',
       'demo-kicker': 'Interrogation room',
@@ -285,6 +285,10 @@ export function mountEffects({ reduced = false, exclude = '' } = {}) {
   const g = cv.getContext && cv.getContext('2d');
   if (g) { spot.append(cv); spot.classList.add('spot--cv'); }
   const Q = 0.5; // canvas pixels per CSS pixel
+  // Phones and tablets have no cursor to aim with: a bigger pool and lighter
+  // darkness keep the whole name readable while the light sweeps across it.
+  const touch = window.matchMedia('(hover: none)').matches;
+  const DARK = touch ? [0.42, 0.72, 0.8] : [0.55, 0.9, 0.95];
   let sw = 0, sh = 0;
   const fit = () => {
     sw = spot.clientWidth; sh = spot.clientHeight;
@@ -299,13 +303,13 @@ export function mountEffects({ reduced = false, exclude = '' } = {}) {
     if (!sw) fit();
     const W = cv.width, H = cv.height;
     if (!W || !H) return;
-    const r = Math.min(185, Math.max(110, innerWidth * 0.15)) * Q; // matches --r in universes.css
+    const r = (touch ? Math.max(120, Math.min(sw, sh) * 0.4) : Math.min(185, Math.max(110, innerWidth * 0.15))) * Q; // desktop matches --r in universes.css
     const x = mx * Q, y = my * Q;
     g.clearRect(0, 0, W, H);
     // darkness, with a clear hole where the light falls
     const m = g.createRadialGradient(x, y, 0, x, y, r * 3);
     m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(0.24, 'rgba(0,0,0,0)');
-    m.addColorStop(0.35, 'rgba(0,0,0,0.55)'); m.addColorStop(0.567, 'rgba(0,0,0,0.9)'); m.addColorStop(1, 'rgba(0,0,0,0.95)');
+    m.addColorStop(0.35, `rgba(0,0,0,${DARK[0]})`); m.addColorStop(0.567, `rgba(0,0,0,${DARK[1]})`); m.addColorStop(1, `rgba(0,0,0,${DARK[2]})`);
     g.fillStyle = m; g.fillRect(0, 0, W, H);
     // the beam: a soft wedge from just below the screen up to the pool
     const ax = W / 2, ay = H * 1.04, dx = x - ax, dy = y - ay, len = Math.hypot(dx, dy);
@@ -360,8 +364,8 @@ export function mountEffects({ reduced = false, exclude = '' } = {}) {
     if (t - lastMove < 2500) return;
     const r = spot.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) return;
-    const k = t / 2600;
-    aim(r.left + r.width * (0.5 + Math.sin(k) * 0.34), r.top + r.height * (0.36 + Math.sin(k * 1.7) * 0.08));
+    const k = t / 2600, portrait = r.height > r.width * 1.2; // on a phone the name wraps onto two lines
+    aim(r.left + r.width * (0.5 + Math.sin(k) * (portrait ? 0.28 : 0.34)), r.top + r.height * (portrait ? 0.45 + Math.sin(k * 1.7) * 0.12 : 0.36 + Math.sin(k * 1.7) * 0.08));
   };
   requestAnimationFrame(sweep);
 }

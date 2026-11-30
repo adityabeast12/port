@@ -7,7 +7,7 @@
 //   morph -1 · the name      morph 0 · the agent loop      morph 1 · the trace
 
 import * as THREE from '../vendor/three.module.min.js';
-import { adaptiveResolution } from './perf.js?v=20261116';
+import { adaptiveResolution } from './perf.js?v=20261117';
 
 const rand = (a = 0, b = 1) => a + Math.random() * (b - a);
 const gauss = () => {

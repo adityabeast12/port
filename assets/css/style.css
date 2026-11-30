@@ -209,7 +209,8 @@ main, .foot { position: relative; z-index: 1; }
 .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .metric { background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 16px 18px; }
 .metric__k { font-family: var(--f-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--fg-3); }
-.metric__v { font-size: clamp(30px, 3.2vw, 40px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.metric__u { font-size: 1em; white-space: pre; }
+.metric__v { white-space: nowrap; font-size: clamp(30px, 3.2vw, 40px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; margin-top: 6px; font-variant-numeric: tabular-nums; }
 .metric__n { color: var(--fg-2); font-size: 13px; }
 
 /* ---------- Try the agent ---------- */
@@ -351,7 +352,9 @@ main, .foot { position: relative; z-index: 1; }
 /* ---------- Operator ---------- */
 .operator { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
 .profile { display: grid; grid-template-columns: 132px 1fr; gap: 20px; }
-.profile img { width: 132px; height: 132px; object-fit: cover; object-position: 50% 30%; border-radius: 8px; border: 1px solid var(--line-2); filter: saturate(.85); }
+/* The photo is a circular cut-out with a transparent background, so it sits
+   cleanly on any theme; the ring is drawn by box-shadow, outside the photo. */
+.profile img { width: 132px; height: 132px; object-fit: cover; border-radius: 50%; border: 0; box-shadow: 0 0 0 2px var(--line-2); filter: saturate(.85); }
 .profile__name { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
 .profile__role { font-family: var(--f-mono); font-size: 12.5px; color: var(--accent); margin-top: 2px; }
 .profile__bio { color: var(--fg-2); margin-top: 12px; }
@@ -608,3 +611,12 @@ main, .foot { position: relative; z-index: 1; }
 /* The bear steps aside while the chat drawer is open. */
 body.agent-open .buddy { opacity: 0; pointer-events: none; }
 body.agent-open .buddy * { pointer-events: none; }
+
+/* Phones: the deployment title gets the whole first row and the status pill
+   moves under it, so long names never break mid-word. */
+@media (max-width: 600px) {
+  .deploy summary { grid-template-columns: 1fr 20px; grid-template-areas: "name icon" "status status" "env env" "stack stack"; }
+  .deploy summary .status { justify-self: start; }
+  .metric__u { font-size: .62em; letter-spacing: 0; }
+}
+
