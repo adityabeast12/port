@@ -1,12 +1,12 @@
 // Agent Atlas: a hands-on field guide to AI agents. Every demo runs on
 // simulated data in the browser; regions change currency, tax, IDs, systems
 // and laws; universes are shared with the main portfolio.
-import { REGIONS, REGION_ORDER, guessRegion, CHECKS, LEDGERS, JURIS, LAWS, ONCE, SOURCES, MODELS } from './data.js?v=20261116';
-import { UNIVERSES, loadFont, mountEffects, setEffectsUniverse } from '../assets/js/universes.js?v=20261116';
-import { mountBuddy, BEAR_FACE } from '../assets/js/buddy.js?v=20261116';
-import { adaptiveResolution } from '../assets/js/perf.js?v=20261116';
+import { REGIONS, REGION_ORDER, guessRegion, CHECKS, LEDGERS, JURIS, LAWS, ONCE, SOURCES, MODELS } from './data.js?v=20261117';
+import { UNIVERSES, loadFont, mountEffects, setEffectsUniverse } from '../assets/js/universes.js?v=20261117';
+import { mountBuddy, BEAR_FACE } from '../assets/js/buddy.js?v=20261117';
+import { adaptiveResolution } from '../assets/js/perf.js?v=20261117';
 
-const V = '20261116';
+const V = '20261117';
 /* ---------- utilities ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));

@@ -558,3 +558,23 @@ html[data-universe="web"] .status--roll, html[data-universe="web"] .flow__g { co
 html[data-universe="web"] .flow__o { color: #a50f19; }
 html[data-universe="web"] .pipe li[data-state="idle"] { opacity: 1; }
 html[data-universe="web"] .pipe li[data-state="idle"] b { color: #5a5f73; }
+
+/* Profile photo ring, one per universe */
+html[data-universe="web"] .profile img { box-shadow: 0 0 0 3px #111, 4px 4px 0 3px #111; }
+html[data-universe="sky"] .profile img { box-shadow: 0 0 0 3px var(--gold, #ffcf4a), 0 8px 22px rgba(6, 30, 90, .35); }
+html[data-universe="night"] .profile img { box-shadow: 0 0 0 2px rgba(245, 197, 24, .75), 0 0 18px rgba(245, 197, 24, .18); filter: saturate(.8) contrast(1.05); }
+
+/* ---------- Phones: keep the theme decorations off the text ---------- */
+@media (max-width: 600px) {
+  /* Web-slinger: the ZAP! sticker sits in the empty sky above the role tape,
+     and BOOM! sits above the contact card instead of on it */
+  html[data-universe="web"] .burst--hero1 { left: auto; right: 5%; top: 7.5%; width: 80px; height: 68px; font-size: 18px; }
+  html[data-universe="web"] .burst--contact { width: 80px; height: 68px; font-size: 18px; top: 0; }
+  /* Night Vigilante: stamps above the text they label, never on it */
+  html[data-universe="night"] .burst--hero1 { left: 5%; top: 8%; }
+  html[data-universe="night"] .burst--contact { top: 2px; }
+  html[data-universe="night"] .burst::after { font-size: 16px; padding: 1px 9px 0; }
+  /* Big display numbers stay on one line */
+  html[data-universe] .metric__v { font-size: clamp(30px, 9.5vw, 44px); }
+}
+

@@ -1,8 +1,8 @@
 // Bump ?v= in these imports and in index.html on every release so browsers never mix old and new files.
-import { mountChat } from './chat.js?v=20261116';
-import { mountDemo } from './agent-demo.js?v=20261116';
-import { UNIVERSES, applyCopy, loadFont, mountEffects, setEffectsUniverse } from './universes.js?v=20261116';
-import { mountBuddy } from './buddy.js?v=20261116';
+import { mountChat } from './chat.js?v=20261117';
+import { mountDemo } from './agent-demo.js?v=20261117';
+import { UNIVERSES, applyCopy, loadFont, mountEffects, setEffectsUniverse } from './universes.js?v=20261117';
+import { mountBuddy } from './buddy.js?v=20261117';
 
 const root = document.documentElement;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -134,6 +134,7 @@ $('[data-year]').textContent = new Date().getFullYear();
 const hero = $('.hero');
 const heroCopy = $('.hero__copy');
 const heroHint = $('.hero__hint');
+const heroFx = $$('.burst--hero1, .burst--hero2'); // theme stickers fade with the hero text
 let textLayout = '';
 
 async function buildName(force = false) {
@@ -155,7 +156,7 @@ async function buildName(force = false) {
   });
 }
 
-import('./scene.js?v=20261116')
+import('./scene.js?v=20261117')
   .then(async ({ createScene }) => {
     gl = createScene($('#gl'), { reducedMotion: reduced, labels: $('[data-glabels]') });
     applyScene(universe);
@@ -181,6 +182,7 @@ function onHeroScroll() {
   heroCopy.style.opacity = fade;
   heroCopy.style.transform = `translateY(${(1 - fade) * -30}px)`;
   heroHint.style.opacity = fade;
+  heroFx.forEach((el) => { el.style.opacity = fade; el.style.visibility = fade < 0.01 ? 'hidden' : ''; });
   if (!gl) return;
   const morph = p < 0.08 ? -1 : p < 0.5 ? -1 + smooth(0.08, 0.5, p) : smooth(0.5, 0.88, p);
   gl.set({ shape: morph, scale: 1 - 0.08 * smooth(0.08, 0.5, p), opacity: 1 - 0.35 * smooth(0.9, 1, p) });

@@ -1,6 +1,6 @@
 # Aditya Shukla — AI Engineer & AI Solutions Consultant
 
-> Aditya Shukla is an AI engineer and AI solutions consultant based in Nagpur, India. He builds production-grade agentic AI systems, multi-agent orchestration, LLM and RAG pipelines, voice AI agents and machine learning models for banking and insurance, with guardrails, observability and governance built into every system.
+> Aditya Shukla is an AI engineer and AI solutions consultant. He builds production-grade agentic AI systems, multi-agent orchestration, LLM and RAG pipelines, voice AI agents and machine learning models for banking and insurance, with guardrails, observability and governance built into every system.
 
 Aditya has 2+ years of experience shipping generative AI to production. He started as a Business Analyst and moved into hands-on engineering across front end, back end and multi-agent orchestration. He owns requirement breakdown, POC development and production rollout, manages the sprint board, leads developers and presents system performance to stakeholders. Client names are confidential.
 
@@ -11,7 +11,6 @@ Aditya has 2+ years of experience shipping generative AI to production. He start
 - GitHub: https://github.com/adityabeast12
 - Portfolio: https://adityabeast12.github.io/port/
 - Field guide: https://adityabeast12.github.io/port/atlas/
-- Location: Nagpur, Maharashtra, India
 - Open to: AI engineering and AI consulting work, especially agentic systems in regulated industries such as banking, insurance and fintech
 
 ## Selected work
@@ -53,7 +52,7 @@ Aditya has 2+ years of experience shipping generative AI to production. He start
 
 - 2024 – present: AI Solutions Consultant, Systems & GenAI Applications
 - 2024: Business Analyst (same organisation)
-- Education: B.Tech in Computer Science and Engineering, G.H. Raisoni College of Engineering, Nagpur (CGPA 8.98)
+- Education: B.Tech in Computer Science and Engineering, G.H. Raisoni College of Engineering (CGPA 8.98)
 
 ## Approach
 

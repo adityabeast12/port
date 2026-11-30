@@ -846,3 +846,8 @@ html[data-universe="sky"] .regionbar .chip[aria-pressed="true"] i{opacity:1}
 .makers__note{font-size:.8125rem; color:var(--fg-2); max-width:75ch}
 .makers__tbl th{white-space:nowrap}
 @media (max-width:560px){ .makers__models{display:grid; gap:.35rem} .makers__models span{display:block; font-size:.78em} .makers__dot{display:none} .makers__tbl th{white-space:normal} }
+
+/* Phones: node labels in the 3D map would pile on top of each other, so only
+   the step the invoice is on keeps its label (the route list below narrates
+   every step). */
+@media (max-width:600px){ .lbl.node:not(.now){display:none} }

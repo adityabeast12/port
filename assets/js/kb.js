@@ -62,11 +62,11 @@ export const PROJECTS = [
 export const TOPICS = {
   intro: {
     q: 'Who are you?',
-    keys: ['who are you', 'about you', 'yourself', 'introduce', 'background', 'hello', 'hi ', 'hey', 'aditya', 'where are you', 'based', 'location', 'nagpur'],
+    keys: ['who are you', 'about you', 'yourself', 'introduce', 'background', 'hello', 'hi ', 'hey', 'aditya', 'where are you', 'based', 'location'],
     shape: 0,
     status: 'Loading profile',
     text: [
-      "I'm Aditya Shukla, an AI Solutions Consultant based in Nagpur, India. I build production-grade AI agent systems, LLM and RAG pipelines, and ML models, mostly for **banking and insurance**.",
+      "I'm Aditya Shukla, an AI Solutions Consultant. I build production-grade AI agent systems, LLM and RAG pipelines, and ML models, mostly for **banking and insurance**.",
       'I started as a Business Analyst and grew into building whole systems myself: the front end, the back end and the multi-agent orchestration in between. Every build I ship has guardrails, tracing and governance from day one.',
     ],
     blocks: [{ type: 'stats' }],

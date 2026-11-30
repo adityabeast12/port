@@ -1,6 +1,6 @@
 // "Ask my agent": an optional chat drawer. Answers are pre-written in kb.js
 // and routed by keyword score; nothing is generated.
-import { TOPICS, PROJECTS, WELCOME, FALLBACK } from './kb.js?v=20261116';
+import { TOPICS, PROJECTS, WELCOME, FALLBACK } from './kb.js?v=20261117';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -93,7 +93,7 @@ export function mountChat({ reduced = false, onAsk } = {}) {
     timeline: () => list([
       ['2024 – now', 'AI Solutions Consultant, Systems & GenAI Applications'],
       ['2024', 'Business Analyst, same organisation'],
-      ['Education', 'B.Tech CSE, G.H. Raisoni College of Engineering, Nagpur. CGPA 8.98'],
+      ['Education', 'B.Tech CSE, G.H. Raisoni College of Engineering. CGPA 8.98'],
     ]),
     contact: () => {
       const el = h(`<div class="b-contact"><a class="primary" href="mailto:adityabshukla12@gmail.com">Email me</a><button type="button">Copy email</button><a href="https://www.linkedin.com/in/aditya-shukla-2a86991b4/" target="_blank" rel="noopener">LinkedIn</a></div>`);
